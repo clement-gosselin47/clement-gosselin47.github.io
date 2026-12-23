@@ -149,6 +149,7 @@ main{position:fixed;inset:0;z-index:5;pointer-events:none}
 .ici .vitrine{opacity:1;transform:none;transition:opacity .6s .35s,transform 1.1s .35s cubic-bezier(.16,1,.3,1)}
 .vitrine video{display:block;width:100%;height:100%;object-fit:cover;transition:scale .8s cubic-bezier(.2,.8,.2,1)}
 @media (hover:hover){.vitrine:hover video{scale:1.025}}
+.vitrine{container-type:inline-size}
 .cinema{--l:min(100vw - 190px,(100dvh - 190px)*16/9,1800px);position:fixed;inset:0;z-index:7;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;cursor:pointer;outline:0;overflow:hidden;pointer-events:none}
 .cinema.la{display:flex}
 .au-cinema .cinema{pointer-events:auto}
@@ -172,6 +173,7 @@ main{position:fixed;inset:0;z-index:5;pointer-events:none}
 .dit{position:absolute;left:5%;right:5%;bottom:5.5%;margin:0;text-align:center;text-wrap:balance;font-size:clamp(13px,calc(var(--l)*.0205),30px);font-weight:500;line-height:1.5;letter-spacing:-.01em;pointer-events:none}
 .dit span{padding:.16em .5em .2em;border-radius:.35em;background:rgba(9,4,3,.78);-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .dit span:empty{display:none}
+.dit.petit{font-size:clamp(12.5px,2.2cqw,22px);line-height:1.45;color:#fff}@media (min-width:641px){.dit.petit{left:13%;right:13%}}   
 .regie .marche .p2,.en-pause .regie .marche .p1{display:none}.en-pause .regie .marche .p2{display:block}
 .regie time{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .fil{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer;touch-action:none}
@@ -281,7 +283,8 @@ body.au-cinema{background:#120706}
       <h2 class="titre">About</h2>
       <p class="fort">Moi, c'est Clément. J'imagine des produits et je les construis avec l'IA.</p>
       <a class="vitrine" href="#film" aria-label="Voir le film : mon parcours, 1 minute 30">
-        <video src="medias/film/apercu.mp4" poster="medias/film/apercu.webp" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+        <video src="medias/film/muet.mp4" poster="medias/film/muet.webp" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+        <span class="dit petit" aria-hidden="true"><span></span></span>
       </a>
       <div class="cote">
         <p>Je dirige une équipe d'agents IA, je teste, et quand le résultat tombe à côté, je cherche pourquoi. Chaque projet me rapproche de mon but : devenir expert dans l'usage de l'IA.</p>
@@ -967,6 +970,8 @@ const apropos = document.querySelector('.apropos');
 const quai = [...apropos.querySelectorAll('.dock li')].map(el => ({el, t: ressort(46, 380, 30)}));
 const animerApropos = dt => {
   if (page !== 'about') return;
+  const t = vitrine.film.currentTime, parole = cinema.ouvert || vitrine.film.paused ? '' : PAROLES.find(p => t >= p[0] && t < p[1])?.[2] || '';
+  if (parole !== vitrine.parole) vitrine.dit.textContent = vitrine.parole = parole;
   if (innerWidth > 640) {
     const d = quai[0].el.parentElement.getBoundingClientRect(), dedans = souris.y > d.top - 14 && souris.y < d.bottom + 24 && souris.x > d.left - 20 && souris.x < d.right + 20;
     let mieux = null, dist = 40;
@@ -987,7 +992,8 @@ const animerApropos = dt => {
   for (const n of ['pointerup', 'pointercancel']) dock.addEventListener(n, () => { if (innerWidth <= 640) { clearTimeout(fin); fin = setTimeout(viserOutil, 2200); } });
   addEventListener('pointerdown', e => { if (innerWidth <= 640 && !dock.contains(e.target)) viserOutil(); }, {passive: true});
 }
-const vitrine = {el: apropos.querySelector('.vitrine')}; vitrine.film = vitrine.el.querySelector('video');
+const vitrine = {el: apropos.querySelector('.vitrine')}; vitrine.film = vitrine.el.querySelector('video'); vitrine.dit = vitrine.el.querySelector('.dit span'); vitrine.parole = '';
+vitrine.film.addEventListener('loadedmetadata', () => { if (vitrine.film.currentTime < .5) vitrine.film.currentTime = .5; }, {once: true});
 const cinema = {el: document.querySelector('.cinema'), ouvert: false, quand: 0, ferme: -999, retour: false, tait: false, voulu: false, debut: null, essais: 0, attentes: 0, saut: 0, recharge: -999, leger: false, perdu: false};
 Object.assign(cinema, {ecran: cinema.el.querySelector('.ecran-film'), regie: cinema.el.querySelector('.regie'), film: cinema.el.querySelector('video'), depart: cinema.el.querySelector('canvas'), fil: cinema.el.querySelector('.fil'), temps: cinema.el.querySelector('time'), marche: cinema.el.querySelector('.marche')});
 const NOIR = {fond: '#120706', vif: '#ff9a6b', lumiere: ['#3a1410', '#5a2214', '#4a3310']};
@@ -1042,7 +1048,7 @@ const fermerFilm = () => {
   cinema.ouvert = false; cinema.retour = false; cinema.ferme = performance.now();
   const auBout = cinema.film.ended || cinema.film.currentTime > DUREE - 4;
   const mot = !auBout && cinema.film.currentTime > 5 ? 'Reprendre le film' : 'Voir le film';
-  vitrine.el.setAttribute('aria-label', mot + ' : mon parcours, 3 minutes 53');
+  vitrine.el.setAttribute('aria-label', mot + ' : mon parcours, 1 minute 30');
   cinema.el.inert = true; document.querySelector('main').inert = false; document.body.classList.remove('au-cinema'); cinema.regie.classList.add('cachee');
   bouton.setAttribute('aria-label', 'Musique'); bouton.setAttribute('aria-pressed', joue);
   if (ici) { document.documentElement.style.setProperty('--vif', AMBIANCES.about.vif); vague({lumiere: AMBIANCES.about.lumiere}, a.left + a.width / 2, a.top + a.height / 2); (cinema.lien || vitrine.el).focus({preventScroll: true, focusVisible: !!cinema.clavier}); }
@@ -1111,7 +1117,7 @@ cinema.film.addEventListener('ended', () => { if (cinema.ouvert && !document.ful
 for (const n of ['play', 'pause']) cinema.film.addEventListener(n, () => { if (!cinema.ouvert || performance.now() - cinema.quand < 1000 || performance.now() - cinema.recharge < 400 || cinema.film.ended) return; cinema.voulu = n === 'play'; dessiner(); });
 const PAROLES = [
   [0,1.98,"Bonjour, moi c'est Clément, j'ai 20 ans"],
-  [2,5.88,"et aujourd'hui, je suis en Product Builder No-Code et IA à Ynov Bordeaux Campus."],
+  [2,5.88,"et aujourd'hui, je suis en Product Builder No‑Code et IA à Ynov Bordeaux Campus."],
   [5.9,8.28,"Il faut savoir que tout ça n'était pas prévu à la base."],
   [8.3,11.83,"J'avais une seule envie, c'était de faire mes études à Ynov,"],
   [11.85,13.78,"mais en architecture d'intérieur."],
@@ -1133,7 +1139,7 @@ const PAROLES = [
   [51.06,54.03,"Donc j'ai refait un site pour un restaurant."],
   [54.05,56.38,"Et donc, tout ça m'a fait comprendre"],
   [56.4,60.54,"que création et design digital, c'était pas forcément pour moi,"],
-  [60.56,63.28,"mais Product Builder No-Code, c'était vraiment la voie."],
+  [60.56,63.28,"mais Product Builder No‑Code, c'était vraiment la voie."],
   [63.3,67.23,"Et aujourd'hui, j'ai pu trouver un stage chez La Bonne Réponse."],
   [67.25,70.28,"Là, c'est une agence de vente d'agents IA."],
   [70.3,74.58,"J'enchaîne sur un nouveau stage chez Sakuga."],
@@ -1223,7 +1229,7 @@ const ouvrir = () => {
     if (nom === 'work' || venant === 'work') galerie.onde = onde;
   }
   document.querySelector('main').inert = false;
-  if (nom === 'about') { apropos.scrollTop = 0; if (!premier) apropos.focus({preventScroll: true}); }
+  if (nom === 'about') { if (vitrine.film.readyState) vitrine.film.currentTime = .5; apropos.scrollTop = 0; if (!premier) apropos.focus({preventScroll: true}); }
   if (nom === 'contact') { contact.scrollTop = 0; mesurerLettres(); if (!premier) contact.focus({preventScroll: true}); }
   if (premier && nom === 'work' && !calme.matches) galerie.pos = galerie.but = 0;
   origine = null;
