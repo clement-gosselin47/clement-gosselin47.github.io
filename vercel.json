@@ -126,22 +126,32 @@
       "permanent": true
     },
     {
-      "source": "/Projets/redstone/:p*",
-      "destination": "/",
-      "permanent": true
-    },
-    {
       "source": "/Projets/redstone",
       "destination": "/",
       "permanent": true
     },
     {
-      "source": "/Projets/Unik/:p*",
+      "source": "/Projets/redstone/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/Projets/redstone/index.html",
       "destination": "/",
       "permanent": true
     },
     {
       "source": "/Projets/Unik",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/Projets/Unik/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/Projets/Unik/index.html",
       "destination": "/",
       "permanent": true
     }
