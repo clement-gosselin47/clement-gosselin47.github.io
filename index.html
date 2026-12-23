@@ -369,7 +369,8 @@ const composer = ctx => {
   const filtre = (type, f, q, vers) => { const n = ctx.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; n.connect(vers); return n; };
   const sortie = gain(1);
   const porte = filtre('lowpass', 20000, .7, sortie);
-  const sourdine = filtre('lowpass', 20000, .5, porte);
+  const cloison = filtre('lowpass', 20000, .5, porte);
+  const sourdine = filtre('lowpass', 20000, .5, cloison);
   const voile = filtre('lowpass', 20000, .4, sourdine);
   const eclat = filtre('highshelf', 3200, .7, voile); eclat.gain.value = -3;
   const salle = ctx.createConvolver(), n = Math.floor(ctx.sampleRate * 2.6), rep = ctx.createBuffer(2, n, ctx.sampleRate);
@@ -377,37 +378,33 @@ const composer = ctx => {
   salle.buffer = rep; salle.connect(sortie);
   const envoi = gain(0, salle); eclat.connect(envoi);
   const entree = gain(1, eclat);
-  let source = null, energie = .3, allure = 1;
+  let source = null, energie = .3;
   const mesure = 240 / MORCEAU.tempo;
   const arreter = quand => { if (!source) return; const {s, g} = source; g.gain.setTargetAtTime(0, quand, .012); s.stop(quand + .12); source = null; };
   const poser = (position, quand) => {
     arreter(quand);
     const d = disque.entier || disque.debut, s = ctx.createBufferSource(), g = gain(0, entree), pos = Math.max(0, position);
-    s.buffer = d.son; s.loop = true; s.loopStart = d.boucle[0] + d.avance; s.loopEnd = d.boucle[1] + d.avance; s.playbackRate.value = allure;
+    s.buffer = d.son; s.loop = true; s.loopStart = d.boucle[0] + d.avance; s.loopEnd = d.boucle[1] + d.avance;
     s.connect(g); g.gain.setTargetAtTime(MORCEAU.volume, quand, .012);
     s.start(quand, pos + d.avance);
-    source = {s, g, d, pos, quand, vitesse: allure, but: allure};
+    source = {s, g, d, pos, quand};
   };
   const suivre = t => {
     const S = source, dt = t - S.quand; if (dt <= 0) return;
-    const k = Math.exp(-dt / .05), [a, z] = S.d.boucle;
-    S.pos += S.but * dt + (S.vitesse - S.but) * .05 * (1 - k); S.vitesse = S.but + (S.vitesse - S.but) * k; S.quand = t;
+    const [a, z] = S.d.boucle; S.pos += dt; S.quand = t;
     while (S.pos >= z) S.pos -= z - a;
   };
   return {
     sortie, poser, mesure,
     get lancee() { return !!source; },
-    freiner(f, t, ombre = f) {
-      allure = 1 - .5 * f;
-      if (source && source.but !== allure) { suivre(t); source.but = allure; source.s.playbackRate.setTargetAtTime(allure, Math.max(t, source.quand), .05); }
-      sourdine.frequency.setTargetAtTime(20000 * (480 / 20000) ** ombre, t, .05);
-    },
+    etouffer(f, t) { sourdine.frequency.setTargetAtTime(20000 * (300 / 20000) ** f, t, .05); entree.gain.setTargetAtTime(1 - .25 * f, t, .06); },
     relayer(t) {
       if (!source || !disque.entier || source.d === disque.entier || source.quand > t) return;
       suivre(t);
-      if (source.but !== 1 || Math.abs(source.vitesse - 1) > .0005 || source.pos + .2 > source.d.boucle[1]) return;
+      if (source.pos + .2 > source.d.boucle[1]) return;
       poser(source.pos + .06, t + .06);
     },
+    enfermer(f, t, lenteur = .2) { cloison.frequency.setTargetAtTime(f, t, lenteur); },
     reagir(e, t) { energie += (e - energie) * .12; eclat.gain.setTargetAtTime(-4 + 5.5 * energie, t, .2); },
     plonger(t, creux = 380) {
       voile.frequency.cancelScheduledValues(t); voile.frequency.setTargetAtTime(creux, t, .05); voile.frequency.setTargetAtTime(20000, t + .28, .42);
@@ -423,14 +420,21 @@ const composer = ctx => {
 };
 const bouton = document.querySelector('.son'), barres = [...bouton.querySelectorAll('b')];
 let ctx, musique, general, coteSite, analyse, niveaux, horloge = 0, volume = 0, joue = false;
-let frein = 0, ombre = 0, passage = -1e4, dernier = 0;
+let ombre = 0, passage = -1e4, dernier = 0;
+const OUVERTURES = [1300, 2600, 6000, 1600, 3600, 8000];
+const ouverture = () => {
+  let f = page === 'contact' ? 16000 : 3200;
+  if (page === 'work') { const n = OUVERTURES.length, x = modulo(galerie.pos / galerie.bloc, n), i = Math.floor(x) % n, k = x - Math.floor(x), d = k * k * (3 - 2 * k); f = OUVERTURES[i] ** (1 - d) * OUVERTURES[(i + 1) % n] ** d; }
+  return innerWidth <= 640 ? Math.min(16000, f * 1.8) : f;
+};
 const planifier = () => {
-  const e = page === 'work' ? borner((galerie.frenesie - 4400) / 4200, 0, 1) : 0, dedans = fiche.projet ? fiche.quand : cinema.ouvert ? cinema.quand : 0, but = dedans ? (cinema.ouvert || performance.now() - dedans < 1500 ? 1 : .66) : e * e * (3 - 2 * e);
-  const projet = !!fiche.projet && !cinema.ouvert, entree = projet && performance.now() - fiche.quand < 480, tourne = !projet && !cinema.ouvert && performance.now() - passage < 330, vise = projet ? (entree ? 1 : .1) : tourne ? Math.max(.62, but) : but, sombre = projet ? (entree ? .7 : .16) : tourne ? Math.max(.85, but) : but;
-  const ici = performance.now(), dt = Math.min(600, ici - dernier), vers = (monte) => 1 - Math.exp(-dt / (monte ? 105 : projet ? 430 : 225)); dernier = ici;
-  frein += (vise - frein) * vers(vise > frein); ombre += (sombre - ombre) * vers(sombre > ombre);
-  if (frein < .002) frein = 0; if (ombre < .002) ombre = 0;
-  musique.freiner(frein, ctx.currentTime, ombre); musique.relayer(ctx.currentTime);
+  const e = page === 'work' ? borner((galerie.frenesie - 4400) / 4200, 0, 1) : 0, projet = !!fiche.projet && !cinema.ouvert;
+  const sombre = cinema.ouvert ? 1 : projet ? (performance.now() - fiche.quand < 900 ? 1 : .86) : Math.max(performance.now() - passage < 330 ? .9 : 0, e * e * (3 - 2 * e));
+  const ici = performance.now(), dt = Math.min(600, ici - dernier); dernier = ici;
+  ombre += (sombre - ombre) * (1 - Math.exp(-dt / (sombre > ombre ? 105 : projet ? 430 : 260))); if (ombre < .002) ombre = 0;
+  musique.etouffer(ombre, ctx.currentTime); musique.relayer(ctx.currentTime);
+  const allumee = performance.now() - regler.quand;
+  musique.enfermer(allumee < 1300 ? 16000 : ouverture(), ctx.currentTime, allumee < 4000 ? .55 : .2);
   const t = ctx.currentTime, tait = cinema.ouvert && performance.now() - cinema.quand > 350;
   if (cinema.tait !== tait) { cinema.tait = tait; coteSite.gain.setTargetAtTime(tait ? 0 : 1, t, tait ? .16 : .5); }
   musique.reagir(borner(.18 + souris.vitesse * .8 + (page !== 'work' ? .15 : 0), 0, 1), ctx.currentTime);
@@ -446,7 +450,7 @@ const preparerSon = () => {
 };
 const categorie = type => { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch {} };
 const regler = async etat => {
-  joue = etat;
+  joue = etat; if (etat) regler.quand = performance.now();
   if (!cinema.ouvert) bouton.setAttribute('aria-pressed', etat);
   if (etat) categorie('playback');
   preparerSon();
