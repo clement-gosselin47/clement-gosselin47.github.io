@@ -3,26 +3,11 @@
 .claude/
 memory/
 node_modules/
+.vercel/
 
-# Travail interne de l'équipe, jamais publié
+# Travail interne, jamais publié
 .portfolio/
 
-# Sources lourdes et médias non utilisés par le site
+# Sources lourdes
 *.psd
 *.mov
-*.mp4
-# Exception : la vidéo web de Dugos, publiée sur sa page
-!Projets/dugos-photographie/web/dugos-navigation.mp4
-!Projets/dugos-photographie/web/dugos-navigation-web.mp4
-!Projets/dugos-photographie/web/dugos-parallaxe-web.mp4
-!Projets/passage-secret/web/passage-secret-navigation.mp4
-!Projets/Ethikwear/web/ethikwear-demo-boucle.mp4
-!Projets/relay/web/relay-demo-boucle.mp4
-/Preloader*.png
-About/Img/
-Projets/*/Img vitrine.png
-Projets/*/Image vitrine*.png
-Projets/*/Accueil.png
-
-# Dossier créé par erreur par une capture Chrome (profil et PNG de travail)
-http:/
