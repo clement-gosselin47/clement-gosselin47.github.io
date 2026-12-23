@@ -2,92 +2,92 @@
   "redirects": [
     {
       "source": "/Projets/dugos-photographie",
-      "destination": "/#dugos",
+      "destination": "/projet/dugos-photographie",
       "permanent": true
     },
     {
       "source": "/Projets/dugos-photographie/",
-      "destination": "/#dugos",
+      "destination": "/projet/dugos-photographie",
       "permanent": true
     },
     {
       "source": "/Projets/dugos-photographie/index.html",
-      "destination": "/#dugos",
+      "destination": "/projet/dugos-photographie",
       "permanent": true
     },
     {
       "source": "/Projets/passage-secret",
-      "destination": "/#passage-secret",
+      "destination": "/projet/passage-secret",
       "permanent": true
     },
     {
       "source": "/Projets/passage-secret/",
-      "destination": "/#passage-secret",
+      "destination": "/projet/passage-secret",
       "permanent": true
     },
     {
       "source": "/Projets/passage-secret/index.html",
-      "destination": "/#passage-secret",
+      "destination": "/projet/passage-secret",
       "permanent": true
     },
     {
       "source": "/Projets/Ethikwear",
-      "destination": "/#ethikwear",
+      "destination": "/projet/ethikwear",
       "permanent": true
     },
     {
       "source": "/Projets/Ethikwear/",
-      "destination": "/#ethikwear",
+      "destination": "/projet/ethikwear",
       "permanent": true
     },
     {
       "source": "/Projets/Ethikwear/index.html",
-      "destination": "/#ethikwear",
+      "destination": "/projet/ethikwear",
       "permanent": true
     },
     {
       "source": "/Projets/Queen",
-      "destination": "/#queen",
+      "destination": "/projet/queen",
       "permanent": true
     },
     {
       "source": "/Projets/Queen/",
-      "destination": "/#queen",
+      "destination": "/projet/queen",
       "permanent": true
     },
     {
       "source": "/Projets/Queen/index.html",
-      "destination": "/#queen",
+      "destination": "/projet/queen",
       "permanent": true
     },
     {
       "source": "/Projets/relay",
-      "destination": "/#relay",
+      "destination": "/projet/relay",
       "permanent": true
     },
     {
       "source": "/Projets/relay/",
-      "destination": "/#relay",
+      "destination": "/projet/relay",
       "permanent": true
     },
     {
       "source": "/Projets/relay/index.html",
-      "destination": "/#relay",
+      "destination": "/projet/relay",
       "permanent": true
     },
     {
       "source": "/Projets/hecto",
-      "destination": "/#hecto",
+      "destination": "/projet/hecto",
       "permanent": true
     },
     {
       "source": "/Projets/hecto/",
-      "destination": "/#hecto",
+      "destination": "/projet/hecto",
       "permanent": true
     },
     {
       "source": "/Projets/hecto/index.html",
-      "destination": "/#hecto",
+      "destination": "/projet/hecto",
       "permanent": true
     },
     {
