@@ -327,6 +327,7 @@ body.au-cinema{background:#120706}
 </section>
 <div class="foule" aria-hidden="true"></div>
 <script>
+if (/^#(about|film)$/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
 {
 const calme = matchMedia('(prefers-reduced-motion: reduce)');
 const borner = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -437,9 +438,11 @@ const preparerSon = () => {
   general = ctx.createGain(); general.gain.value = .0001; coteSite = ctx.createGain();
   musique.sortie.connect(coteSite); coteSite.connect(general); general.connect(analyse); analyse.connect(ctx.destination);
 };
+const categorie = type => { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch {} };
 const regler = async etat => {
   joue = etat;
   if (!cinema.ouvert) bouton.setAttribute('aria-pressed', etat);
+  if (etat) categorie('playback');
   preparerSon();
   clearTimeout(regler.fin);
   const g = general.gain;
@@ -453,10 +456,10 @@ const regler = async etat => {
     g.setTargetAtTime(.85, ctx.currentTime, .12);
   } else {
     g.setTargetAtTime(.0001, ctx.currentTime, .09);
-    regler.fin = setTimeout(() => { clearInterval(horloge); horloge = 0; ctx.suspend(); }, 600);
+    regler.fin = setTimeout(() => { clearInterval(horloge); horloge = 0; ctx.suspend(); categorie('auto'); }, 600);
   }
 };
-bouton.addEventListener('click', () => { if (cinema.ouvert) return cinema.sourdine(); regler(!joue); });
+bouton.addEventListener('click', () => { if (cinema.ouvert) return cinema.sourdine(); regler(!joue || ctx?.state === 'interrupted'); });
 let coupee = false;
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && joue) { coupee = true; regler(false); }
@@ -774,7 +777,7 @@ const eclairer = temps => {
   gl.uniform1f(U.grave, volume);
   gl.uniform3fv(U.fond, Array.from({length: VAGUES}, (_, i) => rvb(couches[Math.min(i, couches.length - 1)].fond || '#fbfcff')).flat());
   gl.uniform3fv(U.pal, pal); gl.uniform3fv(U.onde, onde);
-  gl.uniform3fv(U.pts, foule.flatMap(f => [f.x, f.y, calme.matches ? 0 : f.chaleur]));
+  gl.uniform3fv(U.pts, foule.flatMap(f => [f.x, f.y, calme.matches || petit.matches ? 0 : f.chaleur]));
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 };
 const PROJETS = [
