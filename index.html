@@ -208,7 +208,7 @@ body.au-cinema{background:#120706}
 .foule path{stroke:#fff;stroke-width:1.6;stroke-linejoin:round;transform-origin:2px 2px;transition:transform .12s}
 .foule .appui path{transform:scale(.8)}
 .foule u{position:absolute;top:-22px;left:-22px;width:44px;height:44px;border:2px solid;border-radius:50%;opacity:0}
-@media (pointer:coarse),(max-width:1024px){.foule{display:none}}   
+@media (pointer:coarse),(max-width:640px){.foule{display:none}}   
 @media (max-width:640px){
   :root{--bord:20px}
   .galerie{--marge:38px;--ecart:8px}
@@ -228,9 +228,13 @@ body.au-cinema{background:#120706}
   .vitrine{margin:26px 0 28px;border-radius:14px}
   .cinema{--l:calc(100vw - 28px);gap:12px;justify-content:flex-start;padding-top:max(76px,14dvh - 40px)}.regie{padding:0 46px 0 4px}.ecran-film{border-radius:13px}
   .regie p{flex-direction:column;gap:12px;margin-top:8px}.regie p a{order:-1}
-  .cote{display:block;padding-bottom:30px}.cote>p{font-size:16px}
-  .etapes{margin:18px -10px 0!important}.etapes a{padding:9px 10px}
-  .dock{height:auto;margin-top:30px!important;gap:14px;padding-bottom:26px!important;filter:drop-shadow(0 1px 3px rgba(20,20,60,.16))}.dock span{clip-path:inset(50%)}.dock li:last-child span{clip-path:none;opacity:1}
+  .vitrine{margin:24px 0 12px}
+  .cote{gap:0;justify-content:flex-start;padding-bottom:22px}.cote>p{order:2;margin-top:26px;font-size:17px;line-height:1.5}
+  .etapes{order:1;gap:0;margin:0!important}.etapes a{padding:7px 0;column-gap:10px;border-radius:8px}
+  .etapes b{font-size:15px;letter-spacing:-.02em}.etapes span{font-size:13px;line-height:1.35;opacity:.78}
+  .etapes time{height:20px;padding:0;gap:5px;font-size:13px}.etapes time svg{width:7px;height:9px}
+  .dock{order:3;height:auto;margin:22px 0 0 -5px!important;gap:10px;padding:8px 0 26px!important;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;filter:drop-shadow(0 1px 3px rgba(20,20,60,.16))}
+  .dock img,.dock svg{pointer-events:none;transform-origin:50% 90%;transition:transform .32s cubic-bezier(.3,1.5,.5,1)}.dock .vise img,.dock .vise svg{transform:scale(1.26)}
 }
 @media (min-width:641px) and (max-aspect-ratio:1/1){
   .ecran-moi{--gros:clamp(34px,5vw,56px);grid-template:auto auto minmax(0,1fr)/minmax(0,1fr);align-content:start;row-gap:28px}.etapes a{padding-top:7px;padding-bottom:7px}
@@ -332,7 +336,6 @@ if (/^#(about|film)$/.test(location.hash)) history.replaceState(null, '', locati
 const calme = matchMedia('(prefers-reduced-motion: reduce)');
 const borner = (v, a, b) => Math.min(b, Math.max(a, v));
 const hasard = (a, b) => a + Math.random() * (b - a);
-const tirage = liste => liste[Math.floor(Math.random() * liste.length)];
 const AMBIANCES = {
   work:    {accent: '#2b2bff', vif: '#8c98ff', lumiere: ['#d7e3f5', '#c0eefb', '#ffd2c2']},
   about:   {accent: '#e0300f', vif: '#ff8a63', lumiere: ['#ffd2c2', '#ffb49c', '#ffe9c9']},
@@ -506,8 +509,7 @@ const mesurerMenu = () => {
 const vue = {x: ressort(0, 200, 22), y: ressort(0, 200, 22)};
 let clin = 3000;
 const regarder = (temps, dt) => {
-  const m = mots[1]; let but = souris;
-  if (souris.x < -900) for (const f of foule) if (but === souris || Math.hypot(f.x - m.x, f.y - m.y) < Math.hypot(but.x - m.x, but.y - m.y)) but = f;
+  const m = mots[1]; let but = souris.x > -900 ? souris : {x: innerWidth * (.5 + .6 * Math.sin(temps / 1700)), y: m.y + innerHeight * .4 * Math.sin(temps / 2600 + 1)};
   const dx = but.x - m.x, dy = but.y - m.y, d = Math.hypot(dx, dy) || 1, force = Math.min(3, d / 14);
   tirer(vue.x, dx / d * force, dt); tirer(vue.y, dy / d * force, dt);
   pupilles.style.transform = `translate(${vue.x.x.toFixed(2)}px,${vue.y.x.toFixed(2)}px)`;
@@ -545,149 +547,61 @@ const animerMenu = (temps, dt) => {
   bouton.style.transform = `translate(${(15 - bulle.x.x).toFixed(2)}px,${bulle.y.x.toFixed(2)}px) scale(${(bulle.t.x * (1 - etire)).toFixed(3)},${(bulle.t.x * (1 + etire)).toFixed(3)})`;
 };
 const rebondir = m => { if (calme.matches) return; forme.l.v += 300; forme.h.v -= 380; m.t.v -= 9; };
+const SERVEUR = '';
 const COULEURS = ['#2b2bff', '#ff3b1a', '#12b5e0', '#ffb300', '#14b86a', '#ff6fa5', '#15145c'];
-const boite = document.querySelector('.foule'), petit = matchMedia('(pointer:coarse),(max-width:1024px)');
-const foule = COULEURS.map((couleur, i) => {
-  const NS = 'http://www.w3.org/2000/svg';
+const boite = document.querySelector('.foule'), petit = matchMedia('(pointer:coarse),(max-width:640px)');
+const foule = [], RETARD = 110;
+const poserCurseur = (id, x, y) => {
+  const NS = 'http://www.w3.org/2000/svg', couleur = COULEURS[id % 7];
   const svg = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path'), rond = document.createElement('u');
   svg.setAttribute('viewBox', '0 0 23 27');
   p.setAttribute('d', 'M2 2 L2 21.5 L7.2 16.9 L10.6 24.6 L14.2 23 L10.8 15.5 L17.8 15.1 Z');
   p.setAttribute('fill', couleur);
   rond.style.color = couleur;
   svg.append(p); boite.append(rond, svg);
-  const x = hasard(.08, .92) * innerWidth, y = hasard(.15, .85) * innerHeight;
-  const f = {svg, rond, x, y, vx: 0, vy: 0, cx: x, cy: y, rgb: rvb(couleur), chaleur: 0, vif: false,
-    forme: hasard(.45, 1.1), main: Math.random() < .8 ? 1 : -1, clics: hasard(.1, .4), b1: ondule(), b2: ondule()};
-  f.vie = vivre(f, i * hasard(.3, .9));
-  f.vie.next();
-  return f;
-});
-function ondule() {
-  let a = hasard(-1, 1), b = hasard(-1, 1), t = Math.random();
-  return (dt, frequence) => {
-    t += dt * frequence;
-    while (t >= 1) { t--; a = b; b = hasard(-1, 1); }
-    return a + (b - a) * t * t * (3 - 2 * t);
-  };
-}
-function* attendre(s) { while (s > 0) s -= yield; }
-const dansLEcran = (x, y) => [borner(x, 6, innerWidth - 24), borner(y, 6, innerHeight - 28)];
-function* geste(f, x, y, duree, courbe = Math.random() < .35 ? hasard(0, .03) : hasard(.06, .34)) {
-  const x0 = f.cx, y0 = f.cy, dx = x - x0, dy = y - y0, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d;
-  const arc = (Math.random() < .7 ? f.main : -f.main) * courbe * d, creux = hasard(.3, .7), acoups = hasard(.2, .95), pointe = hasard(.5, .8);
-  let k = 0;
-  while (k < 1) {
-    const dt = yield;
-    k = Math.min(1, k + dt / duree * Math.max(.12, 1 + acoups * f.b1(dt, 9)));
-    const q = k ** pointe, s = q * q * (3 - 2 * q);
-    const c = arc * (s < creux ? Math.sin(s / creux * Math.PI / 2) : Math.cos((s - creux) / (1 - creux) * Math.PI / 2)) + f.b2(dt, 7) * Math.min(9, d * .03) * Math.sin(Math.PI * s);
-    f.cx = x0 + dx * s + nx * c;
-    f.cy = y0 + dy * s + ny * c;
-  }
-}
-const temps = (f, d) => (.1 + .062 * Math.log2(d / 12 + 1)) * hasard(.75, 1.5) / f.forme;
-function* vers(f, x, y) { [x, y] = dansLEcran(x, y); yield* geste(f, x, y, temps(f, Math.hypot(x - f.cx, y - f.cy))); }
-function* viser(f, x, y) {
-  const dx = x - f.cx, dy = y - f.cy, d = Math.hypot(dx, dy);
-  if (d > 420 && Math.random() < .3) {
-    yield* vers(f, f.cx + dx * hasard(.4, .65), f.cy + dy * hasard(.4, .65));
-    yield* attendre(hasard(.07, .2));
-    if (Math.random() < .25) return false;
-  }
-  const e = 5 + d * .06;
-  yield* vers(f, x + hasard(-e, e), y + hasard(-e, e));
-  for (let n = Math.random() < .35 ? 2 : 1; n > 0; n--) { yield* attendre(hasard(.02, .1)); yield* geste(f, x + hasard(-2, 2) * n, y + hasard(-2, 2) * n, hasard(.09, .2)); }
-  return true;
-}
-function* agiter(f) {
-  let a = Math.random() * 7;
-  const large = Math.random() < .45 ? hasard(260, 620) : hasard(70, 240);
-  for (let n = Math.ceil(hasard(3, 11)); n > 0; n--) {
-    a += Math.random() < .5 ? Math.PI + hasard(-.8, .8) : hasard(-1.7, 1.7);
-    let x = f.cx + Math.cos(a) * large * hasard(.3, 1.2), y = f.cy + Math.sin(a) * large * hasard(.25, .85);
-    if (x < 20 || x > innerWidth - 40) x = f.cx - (x - f.cx);
-    if (y < 20 || y > innerHeight - 40) y = f.cy - (y - f.cy);
-    yield* vers(f, x, y);
-    if (Math.random() < .22) yield* attendre(hasard(.03, .35));
-  }
-}
-function* ronds(f) {
-  let a = Math.random() * 7, sens = Math.random() < .5 ? 1 : -1, r = hasard(18, 130), reste = hasard(1.2, 4.6), x = f.cx - Math.cos(a) * r, y = f.cy - Math.sin(a) * r * .75;
-  const allure = hasard(6, 14) * Math.min(1, 75 / r + .35), aplati = hasard(.45, .95), va = hasard(0, 7), glisse = hasard(0, 130);
-  let ry = r * .75, lance = 0;
-  while (reste > 0) {
-    const dt = yield; reste -= dt; lance = Math.min(1, lance + dt * 5);
-    if (Math.random() < dt * .18) sens = -sens;
-    const v = allure * Math.max(.1, 1 + .85 * f.b1(dt, 3.2)) * lance * Math.min(1, .2 + reste * 3);
-    a += sens * v * dt;
-    r = Math.max(8, r + f.b2(dt, 1.6) * 130 * dt); ry += (r * aplati - ry) * dt * 3;
-    x += Math.cos(va) * glisse * dt; y += Math.sin(va) * glisse * dt;
-    const [px, py] = dansLEcran(x + Math.cos(a) * r, y + Math.sin(a) * ry), suit = 1 - Math.exp(-dt * 40);
-    f.cx += (px - f.cx) * suit; f.cy += (py - f.cy) * suit;
-  }
-}
-function* gribouiller(f) {
-  const a = hasard(-.6, .6) + (Math.random() < .3 ? Math.PI / 2 : 0), c = hasard(30, 170), av = hasard(-34, 34);
-  for (let n = Math.ceil(hasard(4, 13)), s = 1; n > 0; n--, s = -s) {
-    const l = c * hasard(.55, 1.15);
-    const [x, y] = dansLEcran(f.cx + Math.cos(a) * l * s - Math.sin(a) * av * hasard(.2, 1.4), f.cy + Math.sin(a) * l * s + Math.cos(a) * av * hasard(.2, 1.4));
-    yield* geste(f, x, y, hasard(.075, .17) * (1 + c / 260), hasard(0, .16));
-  }
-}
-function* trainer(f) {
-  let s = hasard(.8, 3.2), a = Math.random() * 7;
-  while (s > 0) {
-    const dt = yield; s -= dt;
-    a += f.b1(dt, 1.7) * 6 * dt;
-    if (f.cx < 40 || f.cx > innerWidth - 60 || f.cy < 40 || f.cy > innerHeight - 60) { const b = Math.atan2(innerHeight / 2 - f.cy, innerWidth / 2 - f.cx); a += Math.atan2(Math.sin(b - a), Math.cos(b - a)) * 6 * dt; }
-    const v = 460 * Math.max(0, .3 + .7 * f.b2(dt, 1.3)) ** 1.5 * f.forme;
-    f.cx += Math.cos(a) * v * dt; f.cy += Math.sin(a) * v * dt;
-  }
-}
-function* tressaillir(f) {
-  for (let n = Math.ceil(hasard(1, 4)); n > 0; n--) { yield* geste(f, f.cx + hasard(-14, 14), f.cy + hasard(-10, 12), hasard(.06, .2)); yield* attendre(hasard(.05, .6)); }
-}
-const destination = f => {
-  const l = innerWidth, h = innerHeight, r = Math.random();
-  let x, y, menu = false;
-  if (r < .24) { x = innerWidth - hasard(12, 40); y = Math.random() < .5 ? centre + hasard(-50, 50) : bulle.y.x + hasard(10, 30); menu = true; }
-  else if (r < .4) { x = hasard(.04, .75) * l; y = h - hasard(40, Math.min(210, h * .26)); }
-  else if (r < .54) { const a = tirage(foule); x = a.x + hasard(-110, 110); y = a.y + hasard(-90, 90); }
-  else { x = hasard(.04, .95) * l; y = hasard(.08, .92) * h; }
-  const dx = x - souris.x, dy = y - souris.y, d = Math.hypot(dx, dy);
-  if (d < 80) { x = souris.x + dx / (d || 1) * 100; y = souris.y + dy / (d || 1) * 100; }
-  return {x, y, menu};
+  svg.animate([{opacity: 0}, {opacity: 1}], {duration: 260});
+  const f = {id, svg, rond, x: x * innerWidth, y: y * innerHeight, vx: 0, vy: 0, rgb: rvb(couleur), chaleur: 0, points: []};
+  foule.push(f); return f;
 };
-function* vivre(f, retard) {
-  yield* attendre(retard * .5 + .1);
-  let humeur = 0, agite = .5;
-  while (true) {
-    if (--humeur < 0) { humeur = Math.ceil(hasard(3, 9)); agite = Math.random() < .62 ? hasard(.6, 1) : hasard(.1, .5); f.forme = hasard(.6, .85) + agite * hasard(.2, .75); }
-    const r = Math.random();
-    if (r < .3) {
-      const {x, y, menu} = destination(f);
-      const arrive = yield* viser(f, x, y);
-      if (arrive && Math.random() < (menu ? .4 : f.clics)) {
-        yield* attendre(hasard(.05, .35));
-        cliquer(f);
-        if (Math.random() < .2) { yield* attendre(hasard(.11, .18)); cliquer(f); }
-      }
-    } else if (r < .3 + .2 * agite) yield* agiter(f);
-    else if (r < .3 + .34 * agite) yield* ronds(f);
-    else if (r < .3 + .43 * agite) yield* gribouiller(f);
-    else if (r < .82) yield* trainer(f);
-    else if (r < .93) yield* tressaillir(f);
-    else if (r < .97) yield* attendre(hasard(1.5, 5.5));
-    else {
-      const gauche = f.cx < innerWidth / 2;
-      yield* geste(f, gauche ? -60 : innerWidth + 60, f.cy + hasard(-160, 160), hasard(.25, .6));
-      yield* attendre(hasard(1, 4));
-      f.cy = f.y = hasard(.15, .85) * innerHeight;
-      yield* geste(f, gauche ? hasard(60, 420) : innerWidth - hasard(80, 440), f.cy + hasard(-140, 140), hasard(.25, .6));
-    }
-    if (Math.random() > .3 + agite * .45) yield* attendre(Math.random() < .75 ? hasard(.08, .7) : hasard(.8, 2.6));
-  }
-}
+const oterCurseur = f => {
+  const i = foule.indexOf(f); if (i < 0) return;
+  foule.splice(i, 1); f.rond.remove();
+  f.svg.animate([{opacity: 1}, {opacity: 0}], {duration: 260, fill: 'forwards'}).onfinish = () => f.svg.remove();
+};
+const salle = {ws: null, autres: 0, essais: 0, minuteur: 0, envoi: 0, dernier: 0, dehors: true};
+const adresseSalle = () => /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'ws://127.0.0.1:4184' : SERVEUR;
+const quitterSalle = () => { clearTimeout(salle.minuteur); clearTimeout(salle.envoi); salle.envoi = 0; const ws = salle.ws; salle.ws = null; salle.autres = 0; salle.dehors = true; ws?.close(); for (const f of [...foule]) oterCurseur(f); };
+const rejoindreSalle = () => {
+  if (salle.ws || chargeur.etat || !adresseSalle() || petit.matches || calme.matches || document.hidden) return;
+  let ws; try { ws = new WebSocket(adresseSalle()); } catch { return; }
+  salle.ws = ws;
+  ws.onmessage = e => {
+    if (salle.ws !== ws) return;
+    let m; try { m = JSON.parse(e.data); } catch { return; }
+    if (!Array.isArray(m)) { const avant = salle.autres; salle.essais = 0; salle.autres = m.n || 0; if (salle.autres > avant && !salle.dehors) envoyerSouris(); return; }
+    const [id, x, y, clic] = m; let f = foule.find(f => f.id === id);
+    if (x === undefined) { if (f) oterCurseur(f); return; }
+    if (!f) { if (foule.length >= 7) return; f = poserCurseur(id, x, y); }
+    f.points.push({t: performance.now() + RETARD, x, y, clic}); if (f.points.length > 40) f.points.shift();
+  };
+  ws.onclose = () => {
+    if (salle.ws !== ws) return;
+    quitterSalle();
+    if (salle.essais < 8) salle.minuteur = setTimeout(rejoindreSalle, Math.min(60000, 1500 * 2 ** salle.essais++) * hasard(.8, 1.2));
+  };
+};
+const dire = m => { if (salle.autres && salle.ws?.readyState === 1) salle.ws.send(JSON.stringify(m)); };
+const envoyerSouris = clic => {
+  if (souris.x < -900) return;
+  clearTimeout(salle.envoi); salle.envoi = 0; salle.dernier = performance.now(); salle.dehors = false;
+  dire([+borner(souris.x / innerWidth, 0, 1).toFixed(4), +borner(souris.y / innerHeight, 0, 1).toFixed(4), ...(clic ? [1] : [])]);
+};
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !salle.envoi) salle.envoi = setTimeout(envoyerSouris, Math.max(0, 50 - (performance.now() - salle.dernier))); }, {passive: true});
+addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') envoyerSouris(true); }, {passive: true, capture: true});
+document.documentElement.addEventListener('pointerleave', () => { clearTimeout(salle.envoi); salle.envoi = 0; salle.dehors = true; dire([]); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) quitterSalle(); else { salle.essais = 0; rejoindreSalle(); } });
+for (const m of [petit, calme]) m.addEventListener('change', () => { quitterSalle(); rejoindreSalle(); });
+addEventListener('pagehide', quitterSalle); addEventListener('pageshow', e => { if (e.persisted) rejoindreSalle(); });
 const cliquer = f => {
   f.chaleur = 1;
   f.svg.classList.add('appui');
@@ -697,15 +611,20 @@ const cliquer = f => {
 };
 const animerFoule = dt => {
   if (!dt) return;
+  const ici = performance.now();
   for (const f of foule) {
-    f.vie.next(dt);
+    const pts = f.points;
+    while (pts.length > 1 && pts[1].t <= ici) { if (pts[0].clic) cliquer(f); pts.shift(); }
+    if (pts[0]?.clic && pts[0].t <= ici) { pts[0].clic = 0; cliquer(f); }
+    const a = pts[0], b = pts[1], k = b ? borner((ici - a.t) / (b.t - a.t || 1), 0, 1) : 0;
+    if (a) { f.cx = (a.x + (b ? (b.x - a.x) * k : 0)) * innerWidth; f.cy = (a.y + (b ? (b.y - a.y) * k : 0)) * innerHeight; }
     const n = Math.ceil(dt * 480), p = dt / n;
     for (let i = 0; i < n; i++) {
       f.vx += ((f.cx - f.x) * 3600 - f.vx * 115) * p; f.x += f.vx * p;
       f.vy += ((f.cy - f.y) * 3600 - f.vy * 115) * p; f.y += f.vy * p;
     }
     f.chaleur = Math.max(f.chaleur * Math.exp(-dt * .9), Math.min(.8, Math.hypot(f.vx, f.vy) / 1100));
-    if (!petit.matches) f.svg.style.transform = `translate3d(${f.x.toFixed(1)}px,${f.y.toFixed(1)}px,0)`;
+    f.svg.style.transform = `translate3d(${f.x.toFixed(1)}px,${f.y.toFixed(1)}px,0)`;
   }
 };
 const toile = document.getElementById('lumiere');
@@ -760,7 +679,6 @@ if (gl) {
   gl.enableVertexAttribArray(0); gl.bindAttribLocation(prog, 0, 'a');
   gl.vertexAttribPointer(gl.getAttribLocation(prog, 'a'), 2, gl.FLOAT, false, 0, 0);
   for (const n of ['taille', 'temps', 'grave', 'grain', 'pal', 'fond', 'onde', 'pts', 'cols']) U[n] = gl.getUniformLocation(prog, n);
-  gl.uniform3fv(U.cols, foule.flatMap(f => f.rgb));
 }
 const DUREE_ONDE = 1500;
 const eclairer = temps => {
@@ -777,7 +695,8 @@ const eclairer = temps => {
   gl.uniform1f(U.grave, volume);
   gl.uniform3fv(U.fond, Array.from({length: VAGUES}, (_, i) => rvb(couches[Math.min(i, couches.length - 1)].fond || '#fbfcff')).flat());
   gl.uniform3fv(U.pal, pal); gl.uniform3fv(U.onde, onde);
-  gl.uniform3fv(U.pts, foule.flatMap(f => [f.x, f.y, calme.matches || petit.matches ? 0 : f.chaleur]));
+  const sept = Array.from({length: 7}, (_, i) => foule[i]);
+  gl.uniform3fv(U.pts, sept.flatMap(f => f ? [f.x, f.y, f.chaleur] : [0, 0, 0])); gl.uniform3fv(U.cols, sept.flatMap(f => f ? f.rgb : [0, 0, 0]));
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 };
 const PROJETS = [
@@ -1060,6 +979,14 @@ const animerApropos = dt => {
     for (const q of quai) q.el.classList.toggle('vise', q === mieux);
   }
 };
+{
+  const dock = quai[0].el.parentElement; let fin = 0;
+  const viserOutil = q => { clearTimeout(fin); for (const o of quai) o.el.classList.toggle('vise', o === q); };
+  const sousLeDoigt = e => { if (e.pointerType === 'mouse' || innerWidth > 640) return; const d = o => { const r = o.el.getBoundingClientRect(); return Math.abs(e.clientX - r.left - r.width / 2); }; viserOutil(quai.reduce((a, b) => d(b) < d(a) ? b : a)); };
+  dock.addEventListener('pointerdown', sousLeDoigt); dock.addEventListener('pointermove', sousLeDoigt);
+  for (const n of ['pointerup', 'pointercancel']) dock.addEventListener(n, () => { if (innerWidth <= 640) { clearTimeout(fin); fin = setTimeout(viserOutil, 2200); } });
+  addEventListener('pointerdown', e => { if (innerWidth <= 640 && !dock.contains(e.target)) viserOutil(); }, {passive: true});
+}
 const vitrine = {el: apropos.querySelector('.vitrine')}; vitrine.film = vitrine.el.querySelector('video');
 const cinema = {el: document.querySelector('.cinema'), ouvert: false, quand: 0, ferme: -999, retour: false, tait: false, voulu: false, debut: null, essais: 0, attentes: 0, saut: 0, recharge: -999, leger: false, perdu: false};
 Object.assign(cinema, {ecran: cinema.el.querySelector('.ecran-film'), regie: cinema.el.querySelector('.regie'), film: cinema.el.querySelector('video'), depart: cinema.el.querySelector('canvas'), fil: cinema.el.querySelector('.fil'), temps: cinema.el.querySelector('time'), marche: cinema.el.querySelector('.marche')});
@@ -1464,7 +1391,7 @@ const animerChargeur = (temps, dt) => {
   const passe = temps - c.sortie;
   if (!c.vague && (calme.matches || passe > RAMASSE + (PROJETS.some(p => '#' + p.id === location.hash) ? 480 : 0))) { c.vague = true; arriver(); }
   if (passe < (calme.matches ? 0 : RAMASSE + VOL + 30)) return;
-  c.etat = ''; c.el.remove(); document.body.classList.remove('en-charge');
+  c.etat = ''; c.el.remove(); document.body.classList.remove('en-charge'); rejoindreSalle();
   if (page === 'work' && !fiche.projet) for (const r of rangs) if (r.vu) r.film?.play().catch(() => {});
   sphere.el.animate([{opacity: 1}, {opacity: 0}], {duration: 220, fill: 'forwards'}).onfinish = () => { sphere.el.remove(); sphere.tuiles = []; };
   setTimeout(preparer, 500);
@@ -1526,7 +1453,6 @@ const tic = temps => {
 };
 mesurer();
 preparerArrivee();
-if (calme.matches) for (const f of foule) f.svg.style.transform = `translate(${f.x}px,${f.y}px)`;
 requestAnimationFrame(tic);
 }
 </script>
