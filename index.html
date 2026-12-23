@@ -97,7 +97,7 @@ a,button{color:inherit;-webkit-tap-highlight-color:transparent}
 .case.vise{outline:3px solid var(--encre);outline-offset:4px}
 .chargeur{position:fixed;inset:0;z-index:30;overflow:hidden;cursor:pointer;animation:secours 0s 15s forwards}
 @keyframes secours{to{visibility:hidden}}
-.chargeur p{position:absolute;right:0;top:50%;width:76px;margin:-37px 0 0;color:#fff;text-align:center;font-weight:600;font-size:25px;line-height:26px;letter-spacing:-.04em;font-variant-numeric:tabular-nums;transition:opacity .16s}
+.chargeur p{position:absolute;right:0;top:var(--centre,calc(50% - 24px));width:76px;margin:-13px 0 0;color:#fff;text-align:center;font-weight:600;font-size:25px;line-height:26px;letter-spacing:-.04em;font-variant-numeric:tabular-nums;transition:opacity .16s}
 .chargeur.part p{opacity:0}
 .invite{position:fixed;z-index:31;left:50%;bottom:20px;height:32px;padding:0 17px;border:0;border-radius:16px;background:#000;color:#fff;font:500 13px/32px inherit;font-family:inherit;white-space:nowrap;cursor:pointer;translate:-50% 0;animation:monte .6s .35s cubic-bezier(.2,1.2,.3,1) both;transition:opacity .2s,transform .3s}
 @keyframes monte{from{transform:translateY(60px)}}
@@ -514,6 +514,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && ouverte &&
 const mesurerMenu = () => {
   if (!centre) bulle.y.x = innerHeight / 2;
   centre = Math.round(innerHeight / 2) - 24;
+  if (innerWidth <= 640) { const bas = Math.max(76, innerHeight * .14 - 40) + (innerWidth - 28) * 9 / 16; centre = Math.round(Math.max(centre, Math.min(bas + 12 + OUVERTE.h / 2, innerHeight - OUVERTE.h / 2 - 52))); }
+  document.documentElement.style.setProperty('--centre', centre + 'px');
   mots.forEach((m, i) => { m.x = innerWidth - 38; m.y = centre + (i - 1) * 62; });
 };
 const vue = {x: ressort(0, 200, 22), y: ressort(0, 200, 22)};
