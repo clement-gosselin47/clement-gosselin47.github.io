@@ -92,17 +92,17 @@
     },
     {
       "source": "/About",
-      "destination": "/#about",
+      "destination": "/",
       "permanent": true
     },
     {
       "source": "/About/",
-      "destination": "/#about",
+      "destination": "/",
       "permanent": true
     },
     {
       "source": "/About/index.html",
-      "destination": "/#about",
+      "destination": "/",
       "permanent": true
     },
     {

@@ -99,9 +99,6 @@ a,button{color:inherit;-webkit-tap-highlight-color:transparent}
 @keyframes secours{to{visibility:hidden}}
 .chargeur p{position:absolute;right:0;top:var(--centre,calc(50% - 24px));width:76px;margin:-13px 0 0;color:#fff;text-align:center;font-weight:600;font-size:25px;line-height:26px;letter-spacing:-.04em;font-variant-numeric:tabular-nums;transition:opacity .16s}
 .chargeur.part p{opacity:0}
-.invite{position:fixed;z-index:31;left:50%;bottom:20px;height:32px;padding:0 17px;border:0;border-radius:16px;background:#000;color:#fff;font:500 13px/32px inherit;font-family:inherit;white-space:nowrap;cursor:pointer;translate:-50% 0;animation:monte .6s .35s cubic-bezier(.2,1.2,.3,1) both;transition:opacity .2s,transform .3s}
-@keyframes monte{from{transform:translateY(60px)}}
-.invite.part{opacity:0;transform:translateY(60px);animation:none}
 .sphere{position:fixed;inset:0;z-index:8;overflow:hidden;pointer-events:none}
 .sphere img{position:absolute;left:50%;top:50%;display:block;border-radius:14px;object-fit:cover;opacity:0;will-change:transform,opacity;backface-visibility:visible}
 .en-charge .galerie{opacity:0!important}
@@ -451,34 +448,19 @@ const regler = async etat => {
     if (!joue) return;
     if (!disque.debut) { try { await chargerDisque(); } catch { joue = false; bouton.setAttribute('aria-pressed', false); return; } if (!joue) return; }
     chargerSuite();
-    if (!musique.lancee && !accorderSphere()) musique.poser(0, ctx.currentTime + .03);
+    if (!musique.lancee && !accorderSphere()) musique.poser(MORCEAU.eclat, ctx.currentTime + .03);
     if (!horloge) { planifier(); horloge = setInterval(planifier, 50); }
-    g.setTargetAtTime(.85, ctx.currentTime, chargeur.etat ? .25 : .5);
+    g.setTargetAtTime(.85, ctx.currentTime, .12);
   } else {
     g.setTargetAtTime(.0001, ctx.currentTime, .09);
     regler.fin = setTimeout(() => { clearInterval(horloge); horloge = 0; ctx.suspend(); }, 600);
   }
 };
-bouton.addEventListener('click', () => { if (cinema.ouvert) return cinema.sourdine(); voulue = !joue; regler(voulue); });
-let voulue = true;
-const GESTES = ['pointerdown', 'pointerup', 'click', 'touchend', 'keydown'];
-const lancerSon = async e => {
-  if (joue || !voulue || document.hidden || e?.target?.closest?.('.son')) return;
-  preparerSon(); ctx.onstatechange = () => { if (ctx.state === 'running') lancerSon(); };
-  ctx.resume().catch(() => {});
-  for (let i = 0; i < 12 && ctx.state !== 'running'; i++) await new Promise(ok => setTimeout(ok, 20));
-  if (ctx.state !== 'running' || joue || !voulue || document.hidden) return;
-  for (const g of GESTES) removeEventListener(g, lancerSon, true);
-  ctx.onstatechange = null;
-  if (chargeur.invite) { const i = chargeur.invite; i.classList.add('part'); i.disabled = true; setTimeout(() => i.remove(), 400); }
-  regler(true);
-};
-for (const g of GESTES) addEventListener(g, lancerSon, true);
+bouton.addEventListener('click', () => { if (cinema.ouvert) return cinema.sourdine(); regler(!joue); });
 let coupee = false;
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && joue) { coupee = true; regler(false); }
   else if (!document.hidden && coupee) { coupee = false; regler(true); }
-  else if (!document.hidden) lancerSon();
 });
 const encoche = document.querySelector('.encoche'), trait = encoche.querySelector('.fond path'), film = encoche.querySelector('video'), yeux = encoche.querySelector('.yeux'), pupilles = encoche.querySelector('.pupilles'), menu = encoche.querySelector('nav');
 const ressort = (x, raide, frein) => ({x, v: 0, raide, frein});
@@ -1380,13 +1362,8 @@ const suivreAccord = (temps, dt) => {
   if (reste < RAMASSE + 40 && c.vu < .999) { a.quand += musique.mesure * 1000; musique.poser(MORCEAU.eclat - (a.quand - temps) / 1000 + (ctx.outputLatency || 0), t + .02); }
   return Math.max(0, (1 - c.vu)) / Math.max(.05, (a.quand - temps - AVANT_ECLAT) / 1000);
 };
-const inviter = () => {
-  const c = chargeur; if (calme.matches || joue || c.etat !== 'charge') return;
-  document.body.append(c.invite = Object.assign(document.createElement('button'), {type: 'button', className: 'invite', textContent: matchMedia('(pointer:coarse)').matches ? 'Touche l’écran pour le son' : 'Clique pour le son'}));
-};
 const preparerArrivee = () => {
   if (!navigator.connection?.saveData) chargerDisque().catch(() => {});
-  lancerSon().then(inviter);
   for (const e of document.querySelectorAll('header,main')) e.inert = true;
   const ancre = location.hash.slice(1), projet = PROJETS.find(p => p.id === ancre);
   guetter(2, document.fonts ? document.fonts.load('600 40px Sora') : Promise.resolve());
@@ -1491,7 +1468,6 @@ const animerChargeur = (temps, dt) => {
 };
 const entrer = temps => {
   if (ctx && musique.lancee) { const t = ctx.currentTime; musique.ouvrir(t + (calme.matches ? 0 : RAMASSE / 1000), t); }
-  if (chargeur.invite) { chargeur.invite.classList.add('part'); chargeur.invite.disabled = true; setTimeout(() => chargeur.invite.remove(), 400); }
   const c = chargeur; c.etat = 'sort'; c.sortie = temps; c.el.classList.add('part');
   for (const e of document.querySelectorAll('header,main')) e.inert = false;
   ouverte = offerte = true; replier(3400);
