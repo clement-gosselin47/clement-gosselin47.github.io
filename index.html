@@ -225,7 +225,7 @@ body.au-cinema{background:#120706}
   .fort,.ecran-moi .fort{font-size:min(8.6vw,38px)}
   .page.contact{--marge:20px;padding:30px 46px calc(30px + env(safe-area-inset-bottom)) 20px}
   .adresse{font-size:calc((100vw - 66px)/9.3)}.adresse span{display:block}
-  .joindre p{flex-direction:column;align-items:start;gap:10px}
+  .joindre p{gap:10px}
   .son-credit{position:static;margin-top:20px}
   .vitrine{margin:26px 0 28px;border-radius:14px}
   .cinema{--l:calc(100vw - 28px);gap:12px;justify-content:flex-start;padding-top:max(76px,14dvh - 40px)}.regie{padding:0 46px 0 4px}.ecran-film{border-radius:13px}
@@ -311,7 +311,7 @@ body.au-cinema{background:#120706}
     </div>
     <div class="joindre">
       <button class="adresse" type="button" aria-label="Copier mon adresse e-mail : clement.gosselin27@gmail.com"><span>clement.gosselin27</span><span>@gmail.com</span></button>
-      <p><button class="pilule copier" data-icone="copier" type="button" aria-live="polite">Copier l'adresse</button><a class="pilule" data-icone="lettre" href="mailto:clement.gosselin27@gmail.com">Ouvrir la messagerie</a><a class="pilule" data-icone="sortir" href="https://www.linkedin.com/in/clementgosselin" target="_blank" rel="noopener">LinkedIn</a></p>
+      <p><a class="pilule" data-icone="feuille" href="medias/cv-clement-gosselin.pdf" target="_blank" rel="noopener" aria-label="Mon CV (PDF, nouvel onglet)">Mon CV</a><a class="pilule" data-icone="sortir" href="https://www.linkedin.com/in/clementgosselin" target="_blank" rel="noopener">LinkedIn</a><button class="pilule copier" data-icone="copier" type="button" aria-live="polite">Copier l'adresse</button><a class="pilule" data-icone="lettre" href="mailto:clement.gosselin27@gmail.com">Ouvrir la messagerie</a></p>
     </div>
     <p class="son-credit">Musique : <a href="https://ketsa.uk" target="_blank" rel="noopener">Flawed and Flawless, Ketsa.uk</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC&nbsp;BY&nbsp;4.0</a></p>
   </section>
@@ -855,6 +855,7 @@ const rendreGalerie = () => { clearTimeout(fiche.apres); document.body.classList
 const ICONES = {
   copier: '<rect x="8" y="8" width="12" height="12" rx="3"/><path d="M4 15V7a3 3 0 0 1 3-3h8"/>',
   lettre: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 8 8 5.500L20 8"/>',
+  feuille: '<path d="M7 3.500h7l4 4v13H7z"/><path d="M10 12h5M10 16h5"/>',
   sortir: '<path d="M7 17 17 7M9 7h8v8"/>',
 };
 const cocher = b => { b.classList.add('fait'); clearTimeout(b.fin); b.fin = setTimeout(() => b.classList.remove('fait'), 1500); };
