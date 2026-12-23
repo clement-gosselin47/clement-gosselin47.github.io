@@ -228,12 +228,12 @@ body.au-cinema{background:#120706}
   .vitrine{margin:26px 0 28px;border-radius:14px}
   .cinema{--l:calc(100vw - 28px);gap:12px;justify-content:flex-start;padding-top:max(76px,14dvh - 40px)}.regie{padding:0 46px 0 4px}.ecran-film{border-radius:13px}
   .regie p{flex-direction:column;gap:12px;margin-top:8px}.regie p a{order:-1}
-  .vitrine{margin:24px 0 12px}
-  .cote{gap:0;justify-content:flex-start;padding-bottom:22px}.cote>p{order:2;margin-top:26px;font-size:17px;line-height:1.5}
-  .etapes{order:1;gap:0;margin:0!important}.etapes a{padding:7px 0;column-gap:10px;border-radius:8px}
-  .etapes b{font-size:15px;letter-spacing:-.02em}.etapes span{font-size:13px;line-height:1.35;opacity:.78}
-  .etapes time{height:20px;padding:0;gap:5px;font-size:13px}.etapes time svg{width:7px;height:9px}
-  .dock{order:3;height:auto;margin:22px 0 0 -5px!important;gap:10px;padding:8px 0 26px!important;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;filter:drop-shadow(0 1px 3px rgba(20,20,60,.16))}
+  .ecran-moi{display:flex;flex-direction:column;gap:0;min-height:100dvh;padding:clamp(20px,4.2dvh,44px) 46px calc(6px + env(safe-area-inset-bottom)) 20px}
+  .ecran-moi .fort{font-size:min(8.6vw,5.5dvh,40px)}
+  .vitrine{flex:none;margin:clamp(12px,3.6dvh,34px) 0 clamp(12px,5.4dvh - 13px,38px)}
+  .cote{flex:1;gap:0;padding:0}.cote>p{font-size:clamp(14.5px,2.5dvh,18px);line-height:1.44}
+  .etapes{display:none}
+  .dock{height:auto;margin:auto 0 0 -5px!important;gap:10px;padding:4px 0 26px!important;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;filter:drop-shadow(0 1px 3px rgba(20,20,60,.16))}
   .dock img,.dock svg{pointer-events:none;transform-origin:50% 90%;transition:transform .32s cubic-bezier(.3,1.5,.5,1)}.dock .vise img,.dock .vise svg{transform:scale(1.26)}
 }
 @media (min-width:641px) and (max-aspect-ratio:1/1){
@@ -547,7 +547,7 @@ const animerMenu = (temps, dt) => {
   bouton.style.transform = `translate(${(15 - bulle.x.x).toFixed(2)}px,${bulle.y.x.toFixed(2)}px) scale(${(bulle.t.x * (1 - etire)).toFixed(3)},${(bulle.t.x * (1 + etire)).toFixed(3)})`;
 };
 const rebondir = m => { if (calme.matches) return; forme.l.v += 300; forme.h.v -= 380; m.t.v -= 9; };
-const SERVEUR = '';
+const SERVEUR = 'wss://curseurs.clement-gosselin.workers.dev';
 const COULEURS = ['#2b2bff', '#ff3b1a', '#12b5e0', '#ffb300', '#14b86a', '#ff6fa5', '#15145c'];
 const boite = document.querySelector('.foule'), petit = matchMedia('(pointer:coarse),(max-width:640px)');
 const foule = [], RETARD = 110;
